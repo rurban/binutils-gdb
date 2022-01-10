@@ -647,6 +647,8 @@ BUILD_WINDRES
 DLLTOOL_DEFS
 BUILD_DLLTOOL
 BUILD_SRCONV
+LIBU8IDENT_LIBS
+LIBU8IDENT_CFLAGS
 MSGPACK_LIBS
 MSGPACK_CFLAGS
 ZSTD_LIBS
@@ -869,7 +871,9 @@ YFLAGS
 ZSTD_CFLAGS
 ZSTD_LIBS
 MSGPACK_CFLAGS
-MSGPACK_LIBS'
+MSGPACK_LIBS
+LIBU8IDENT_CFLAGS
+LIBU8IDENT_LIBS'
 
 
 # Initialize some variables set by options.
@@ -1583,6 +1587,10 @@ Some influential environment variables:
               C compiler flags for MSGPACK, overriding pkg-config
   MSGPACK_LIBS
               linker flags for MSGPACK, overriding pkg-config
+  LIBU8IDENT_CFLAGS
+              C compiler flags for LIBU8IDENT, overriding pkg-config
+  LIBU8IDENT_LIBS
+              linker flags for LIBU8IDENT, overriding pkg-config
 
 Use these variables to override the choices made by `configure' or to help
 it to find libraries and programs with nonstandard names/locations.
@@ -11464,7 +11472,7 @@ else
   lt_dlunknown=0; lt_dlno_uscore=1; lt_dlneed_uscore=2
   lt_status=$lt_dlunknown
   cat > conftest.$ac_ext <<_LT_EOF
-#line 11467 "configure"
+#line 11475 "configure"
 #include "confdefs.h"
 
 #if HAVE_DLFCN_H
@@ -11570,7 +11578,7 @@ else
   lt_dlunknown=0; lt_dlno_uscore=1; lt_dlneed_uscore=2
   lt_status=$lt_dlunknown
   cat > conftest.$ac_ext <<_LT_EOF
-#line 11573 "configure"
+#line 11581 "configure"
 #include "confdefs.h"
 
 #if HAVE_DLFCN_H
@@ -16505,6 +16513,612 @@ else
   as_fn_error $? "--with-msgpack was given, but msgpack is missing or unusable." "$LINENO" 5
 fi
 fi
+fi
+
+# Check for experimental optional libu8ident for readelf lint.
+# Prefer the smaller libu8ident_c variant.  Require 0.5.2, older
+# versions missed mixed scripts depending on the order of the scripts.
+have_libu8ident=no
+
+
+pkg_failed=no
+{ $as_echo "$as_me:${as_lineno-$LINENO}: checking for libu8ident_c >= 0.5.2" >&5
+$as_echo_n "checking for libu8ident_c >= 0.5.2... " >&6; }
+
+if test -n "$LIBU8IDENT_CFLAGS"; then
+    pkg_cv_LIBU8IDENT_CFLAGS="$LIBU8IDENT_CFLAGS"
+ elif test -n "$PKG_CONFIG"; then
+    if test -n "$PKG_CONFIG" && \
+    { { $as_echo "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"libu8ident_c >= 0.5.2\""; } >&5
+  ($PKG_CONFIG --exists --print-errors "libu8ident_c >= 0.5.2") 2>&5
+  ac_status=$?
+  $as_echo "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
+  test $ac_status = 0; }; then
+  pkg_cv_LIBU8IDENT_CFLAGS=`$PKG_CONFIG --cflags "libu8ident_c >= 0.5.2" 2>/dev/null`
+		      test "x$?" != "x0" && pkg_failed=yes
+else
+  pkg_failed=yes
+fi
+ else
+    pkg_failed=untried
+fi
+if test -n "$LIBU8IDENT_LIBS"; then
+    pkg_cv_LIBU8IDENT_LIBS="$LIBU8IDENT_LIBS"
+ elif test -n "$PKG_CONFIG"; then
+    if test -n "$PKG_CONFIG" && \
+    { { $as_echo "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"libu8ident_c >= 0.5.2\""; } >&5
+  ($PKG_CONFIG --exists --print-errors "libu8ident_c >= 0.5.2") 2>&5
+  ac_status=$?
+  $as_echo "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
+  test $ac_status = 0; }; then
+  pkg_cv_LIBU8IDENT_LIBS=`$PKG_CONFIG --libs "libu8ident_c >= 0.5.2" 2>/dev/null`
+		      test "x$?" != "x0" && pkg_failed=yes
+else
+  pkg_failed=yes
+fi
+ else
+    pkg_failed=untried
+fi
+
+if test $pkg_failed = no; then
+  pkg_save_LDFLAGS="$LDFLAGS"
+  LDFLAGS="$LDFLAGS $pkg_cv_LIBU8IDENT_LIBS"
+  cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+int
+main ()
+{
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_link "$LINENO"; then :
+
+else
+  pkg_failed=yes
+fi
+rm -f core conftest.err conftest.$ac_objext \
+    conftest$ac_exeext conftest.$ac_ext
+  LDFLAGS=$pkg_save_LDFLAGS
+fi
+
+
+
+if test $pkg_failed = yes; then
+        { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
+$as_echo "no" >&6; }
+
+if $PKG_CONFIG --atleast-pkgconfig-version 0.20; then
+        _pkg_short_errors_supported=yes
+else
+        _pkg_short_errors_supported=no
+fi
+        if test $_pkg_short_errors_supported = yes; then
+	        LIBU8IDENT_PKG_ERRORS=`$PKG_CONFIG --short-errors --print-errors --cflags --libs "libu8ident_c >= 0.5.2" 2>&1`
+        else
+	        LIBU8IDENT_PKG_ERRORS=`$PKG_CONFIG --print-errors --cflags --libs "libu8ident_c >= 0.5.2" 2>&1`
+        fi
+	# Put the nasty error message in config.log where it belongs
+	echo "$LIBU8IDENT_PKG_ERRORS" >&5
+
+	{ $as_echo "$as_me:${as_lineno-$LINENO}: checking for u8ident.h >= 0.5.2" >&5
+$as_echo_n "checking for u8ident.h >= 0.5.2... " >&6; }
+if ${binutils_cv_u8ident_h+:} false; then :
+  $as_echo_n "(cached) " >&6
+else
+  cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+#include <u8ident.h>
+#if !defined U8IDENT_VERSION_PATCH \
+    || U8IDENT_VERSION_MAJOR * 10000 + U8IDENT_VERSION_MINOR * 100 \
+       + U8IDENT_VERSION_PATCH < 502
+#error libu8ident is too old
+#endif
+int
+main ()
+{
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_compile "$LINENO"; then :
+  binutils_cv_u8ident_h=yes
+else
+  binutils_cv_u8ident_h=no
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.$ac_ext
+fi
+{ $as_echo "$as_me:${as_lineno-$LINENO}: result: $binutils_cv_u8ident_h" >&5
+$as_echo "$binutils_cv_u8ident_h" >&6; }
+   if test "$binutils_cv_u8ident_h" = yes; then :
+  { $as_echo "$as_me:${as_lineno-$LINENO}: checking for u8ident_check in -lu8ident_c" >&5
+$as_echo_n "checking for u8ident_check in -lu8ident_c... " >&6; }
+if ${ac_cv_lib_u8ident_c_u8ident_check+:} false; then :
+  $as_echo_n "(cached) " >&6
+else
+  ac_check_lib_save_LIBS=$LIBS
+LIBS="-lu8ident_c  $LIBS"
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+/* Override any GCC internal prototype to avoid an error.
+   Use char because int might match the return type of a GCC
+   builtin and then its argument prototype would still apply.  */
+#ifdef __cplusplus
+extern "C"
+#endif
+char u8ident_check ();
+int
+main ()
+{
+return u8ident_check ();
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_link "$LINENO"; then :
+  ac_cv_lib_u8ident_c_u8ident_check=yes
+else
+  ac_cv_lib_u8ident_c_u8ident_check=no
+fi
+rm -f core conftest.err conftest.$ac_objext \
+    conftest$ac_exeext conftest.$ac_ext
+LIBS=$ac_check_lib_save_LIBS
+fi
+{ $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_cv_lib_u8ident_c_u8ident_check" >&5
+$as_echo "$ac_cv_lib_u8ident_c_u8ident_check" >&6; }
+if test "x$ac_cv_lib_u8ident_c_u8ident_check" = xyes; then :
+  have_libu8ident=yes; LIBU8IDENT_LIBS=-lu8ident_c
+fi
+
+fi
+   if test "$have_libu8ident" = no; then :
+
+pkg_failed=no
+{ $as_echo "$as_me:${as_lineno-$LINENO}: checking for libu8ident >= 0.5.2" >&5
+$as_echo_n "checking for libu8ident >= 0.5.2... " >&6; }
+
+if test -n "$LIBU8IDENT_CFLAGS"; then
+    pkg_cv_LIBU8IDENT_CFLAGS="$LIBU8IDENT_CFLAGS"
+ elif test -n "$PKG_CONFIG"; then
+    if test -n "$PKG_CONFIG" && \
+    { { $as_echo "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"libu8ident >= 0.5.2\""; } >&5
+  ($PKG_CONFIG --exists --print-errors "libu8ident >= 0.5.2") 2>&5
+  ac_status=$?
+  $as_echo "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
+  test $ac_status = 0; }; then
+  pkg_cv_LIBU8IDENT_CFLAGS=`$PKG_CONFIG --cflags "libu8ident >= 0.5.2" 2>/dev/null`
+		      test "x$?" != "x0" && pkg_failed=yes
+else
+  pkg_failed=yes
+fi
+ else
+    pkg_failed=untried
+fi
+if test -n "$LIBU8IDENT_LIBS"; then
+    pkg_cv_LIBU8IDENT_LIBS="$LIBU8IDENT_LIBS"
+ elif test -n "$PKG_CONFIG"; then
+    if test -n "$PKG_CONFIG" && \
+    { { $as_echo "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"libu8ident >= 0.5.2\""; } >&5
+  ($PKG_CONFIG --exists --print-errors "libu8ident >= 0.5.2") 2>&5
+  ac_status=$?
+  $as_echo "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
+  test $ac_status = 0; }; then
+  pkg_cv_LIBU8IDENT_LIBS=`$PKG_CONFIG --libs "libu8ident >= 0.5.2" 2>/dev/null`
+		      test "x$?" != "x0" && pkg_failed=yes
+else
+  pkg_failed=yes
+fi
+ else
+    pkg_failed=untried
+fi
+
+if test $pkg_failed = no; then
+  pkg_save_LDFLAGS="$LDFLAGS"
+  LDFLAGS="$LDFLAGS $pkg_cv_LIBU8IDENT_LIBS"
+  cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+int
+main ()
+{
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_link "$LINENO"; then :
+
+else
+  pkg_failed=yes
+fi
+rm -f core conftest.err conftest.$ac_objext \
+    conftest$ac_exeext conftest.$ac_ext
+  LDFLAGS=$pkg_save_LDFLAGS
+fi
+
+
+
+if test $pkg_failed = yes; then
+        { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
+$as_echo "no" >&6; }
+
+if $PKG_CONFIG --atleast-pkgconfig-version 0.20; then
+        _pkg_short_errors_supported=yes
+else
+        _pkg_short_errors_supported=no
+fi
+        if test $_pkg_short_errors_supported = yes; then
+	        LIBU8IDENT_PKG_ERRORS=`$PKG_CONFIG --short-errors --print-errors --cflags --libs "libu8ident >= 0.5.2" 2>&1`
+        else
+	        LIBU8IDENT_PKG_ERRORS=`$PKG_CONFIG --print-errors --cflags --libs "libu8ident >= 0.5.2" 2>&1`
+        fi
+	# Put the nasty error message in config.log where it belongs
+	echo "$LIBU8IDENT_PKG_ERRORS" >&5
+
+	if test "$binutils_cv_u8ident_h" = yes; then :
+  { $as_echo "$as_me:${as_lineno-$LINENO}: checking for u8ident_check in -lu8ident" >&5
+$as_echo_n "checking for u8ident_check in -lu8ident... " >&6; }
+if ${ac_cv_lib_u8ident_u8ident_check+:} false; then :
+  $as_echo_n "(cached) " >&6
+else
+  ac_check_lib_save_LIBS=$LIBS
+LIBS="-lu8ident  $LIBS"
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+/* Override any GCC internal prototype to avoid an error.
+   Use char because int might match the return type of a GCC
+   builtin and then its argument prototype would still apply.  */
+#ifdef __cplusplus
+extern "C"
+#endif
+char u8ident_check ();
+int
+main ()
+{
+return u8ident_check ();
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_link "$LINENO"; then :
+  ac_cv_lib_u8ident_u8ident_check=yes
+else
+  ac_cv_lib_u8ident_u8ident_check=no
+fi
+rm -f core conftest.err conftest.$ac_objext \
+    conftest$ac_exeext conftest.$ac_ext
+LIBS=$ac_check_lib_save_LIBS
+fi
+{ $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_cv_lib_u8ident_u8ident_check" >&5
+$as_echo "$ac_cv_lib_u8ident_u8ident_check" >&6; }
+if test "x$ac_cv_lib_u8ident_u8ident_check" = xyes; then :
+  have_libu8ident=yes; LIBU8IDENT_LIBS=-lu8ident
+fi
+
+fi
+elif test $pkg_failed = untried; then
+        { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
+$as_echo "no" >&6; }
+	if test "$binutils_cv_u8ident_h" = yes; then :
+  { $as_echo "$as_me:${as_lineno-$LINENO}: checking for u8ident_check in -lu8ident" >&5
+$as_echo_n "checking for u8ident_check in -lu8ident... " >&6; }
+if ${ac_cv_lib_u8ident_u8ident_check+:} false; then :
+  $as_echo_n "(cached) " >&6
+else
+  ac_check_lib_save_LIBS=$LIBS
+LIBS="-lu8ident  $LIBS"
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+/* Override any GCC internal prototype to avoid an error.
+   Use char because int might match the return type of a GCC
+   builtin and then its argument prototype would still apply.  */
+#ifdef __cplusplus
+extern "C"
+#endif
+char u8ident_check ();
+int
+main ()
+{
+return u8ident_check ();
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_link "$LINENO"; then :
+  ac_cv_lib_u8ident_u8ident_check=yes
+else
+  ac_cv_lib_u8ident_u8ident_check=no
+fi
+rm -f core conftest.err conftest.$ac_objext \
+    conftest$ac_exeext conftest.$ac_ext
+LIBS=$ac_check_lib_save_LIBS
+fi
+{ $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_cv_lib_u8ident_u8ident_check" >&5
+$as_echo "$ac_cv_lib_u8ident_u8ident_check" >&6; }
+if test "x$ac_cv_lib_u8ident_u8ident_check" = xyes; then :
+  have_libu8ident=yes; LIBU8IDENT_LIBS=-lu8ident
+fi
+
+fi
+else
+	LIBU8IDENT_CFLAGS=$pkg_cv_LIBU8IDENT_CFLAGS
+	LIBU8IDENT_LIBS=$pkg_cv_LIBU8IDENT_LIBS
+        { $as_echo "$as_me:${as_lineno-$LINENO}: result: yes" >&5
+$as_echo "yes" >&6; }
+	have_libu8ident=yes
+fi
+fi
+elif test $pkg_failed = untried; then
+        { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
+$as_echo "no" >&6; }
+	{ $as_echo "$as_me:${as_lineno-$LINENO}: checking for u8ident.h >= 0.5.2" >&5
+$as_echo_n "checking for u8ident.h >= 0.5.2... " >&6; }
+if ${binutils_cv_u8ident_h+:} false; then :
+  $as_echo_n "(cached) " >&6
+else
+  cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+#include <u8ident.h>
+#if !defined U8IDENT_VERSION_PATCH \
+    || U8IDENT_VERSION_MAJOR * 10000 + U8IDENT_VERSION_MINOR * 100 \
+       + U8IDENT_VERSION_PATCH < 502
+#error libu8ident is too old
+#endif
+int
+main ()
+{
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_compile "$LINENO"; then :
+  binutils_cv_u8ident_h=yes
+else
+  binutils_cv_u8ident_h=no
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.$ac_ext
+fi
+{ $as_echo "$as_me:${as_lineno-$LINENO}: result: $binutils_cv_u8ident_h" >&5
+$as_echo "$binutils_cv_u8ident_h" >&6; }
+   if test "$binutils_cv_u8ident_h" = yes; then :
+  { $as_echo "$as_me:${as_lineno-$LINENO}: checking for u8ident_check in -lu8ident_c" >&5
+$as_echo_n "checking for u8ident_check in -lu8ident_c... " >&6; }
+if ${ac_cv_lib_u8ident_c_u8ident_check+:} false; then :
+  $as_echo_n "(cached) " >&6
+else
+  ac_check_lib_save_LIBS=$LIBS
+LIBS="-lu8ident_c  $LIBS"
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+/* Override any GCC internal prototype to avoid an error.
+   Use char because int might match the return type of a GCC
+   builtin and then its argument prototype would still apply.  */
+#ifdef __cplusplus
+extern "C"
+#endif
+char u8ident_check ();
+int
+main ()
+{
+return u8ident_check ();
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_link "$LINENO"; then :
+  ac_cv_lib_u8ident_c_u8ident_check=yes
+else
+  ac_cv_lib_u8ident_c_u8ident_check=no
+fi
+rm -f core conftest.err conftest.$ac_objext \
+    conftest$ac_exeext conftest.$ac_ext
+LIBS=$ac_check_lib_save_LIBS
+fi
+{ $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_cv_lib_u8ident_c_u8ident_check" >&5
+$as_echo "$ac_cv_lib_u8ident_c_u8ident_check" >&6; }
+if test "x$ac_cv_lib_u8ident_c_u8ident_check" = xyes; then :
+  have_libu8ident=yes; LIBU8IDENT_LIBS=-lu8ident_c
+fi
+
+fi
+   if test "$have_libu8ident" = no; then :
+
+pkg_failed=no
+{ $as_echo "$as_me:${as_lineno-$LINENO}: checking for libu8ident >= 0.5.2" >&5
+$as_echo_n "checking for libu8ident >= 0.5.2... " >&6; }
+
+if test -n "$LIBU8IDENT_CFLAGS"; then
+    pkg_cv_LIBU8IDENT_CFLAGS="$LIBU8IDENT_CFLAGS"
+ elif test -n "$PKG_CONFIG"; then
+    if test -n "$PKG_CONFIG" && \
+    { { $as_echo "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"libu8ident >= 0.5.2\""; } >&5
+  ($PKG_CONFIG --exists --print-errors "libu8ident >= 0.5.2") 2>&5
+  ac_status=$?
+  $as_echo "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
+  test $ac_status = 0; }; then
+  pkg_cv_LIBU8IDENT_CFLAGS=`$PKG_CONFIG --cflags "libu8ident >= 0.5.2" 2>/dev/null`
+		      test "x$?" != "x0" && pkg_failed=yes
+else
+  pkg_failed=yes
+fi
+ else
+    pkg_failed=untried
+fi
+if test -n "$LIBU8IDENT_LIBS"; then
+    pkg_cv_LIBU8IDENT_LIBS="$LIBU8IDENT_LIBS"
+ elif test -n "$PKG_CONFIG"; then
+    if test -n "$PKG_CONFIG" && \
+    { { $as_echo "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"libu8ident >= 0.5.2\""; } >&5
+  ($PKG_CONFIG --exists --print-errors "libu8ident >= 0.5.2") 2>&5
+  ac_status=$?
+  $as_echo "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
+  test $ac_status = 0; }; then
+  pkg_cv_LIBU8IDENT_LIBS=`$PKG_CONFIG --libs "libu8ident >= 0.5.2" 2>/dev/null`
+		      test "x$?" != "x0" && pkg_failed=yes
+else
+  pkg_failed=yes
+fi
+ else
+    pkg_failed=untried
+fi
+
+if test $pkg_failed = no; then
+  pkg_save_LDFLAGS="$LDFLAGS"
+  LDFLAGS="$LDFLAGS $pkg_cv_LIBU8IDENT_LIBS"
+  cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+int
+main ()
+{
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_link "$LINENO"; then :
+
+else
+  pkg_failed=yes
+fi
+rm -f core conftest.err conftest.$ac_objext \
+    conftest$ac_exeext conftest.$ac_ext
+  LDFLAGS=$pkg_save_LDFLAGS
+fi
+
+
+
+if test $pkg_failed = yes; then
+        { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
+$as_echo "no" >&6; }
+
+if $PKG_CONFIG --atleast-pkgconfig-version 0.20; then
+        _pkg_short_errors_supported=yes
+else
+        _pkg_short_errors_supported=no
+fi
+        if test $_pkg_short_errors_supported = yes; then
+	        LIBU8IDENT_PKG_ERRORS=`$PKG_CONFIG --short-errors --print-errors --cflags --libs "libu8ident >= 0.5.2" 2>&1`
+        else
+	        LIBU8IDENT_PKG_ERRORS=`$PKG_CONFIG --print-errors --cflags --libs "libu8ident >= 0.5.2" 2>&1`
+        fi
+	# Put the nasty error message in config.log where it belongs
+	echo "$LIBU8IDENT_PKG_ERRORS" >&5
+
+	if test "$binutils_cv_u8ident_h" = yes; then :
+  { $as_echo "$as_me:${as_lineno-$LINENO}: checking for u8ident_check in -lu8ident" >&5
+$as_echo_n "checking for u8ident_check in -lu8ident... " >&6; }
+if ${ac_cv_lib_u8ident_u8ident_check+:} false; then :
+  $as_echo_n "(cached) " >&6
+else
+  ac_check_lib_save_LIBS=$LIBS
+LIBS="-lu8ident  $LIBS"
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+/* Override any GCC internal prototype to avoid an error.
+   Use char because int might match the return type of a GCC
+   builtin and then its argument prototype would still apply.  */
+#ifdef __cplusplus
+extern "C"
+#endif
+char u8ident_check ();
+int
+main ()
+{
+return u8ident_check ();
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_link "$LINENO"; then :
+  ac_cv_lib_u8ident_u8ident_check=yes
+else
+  ac_cv_lib_u8ident_u8ident_check=no
+fi
+rm -f core conftest.err conftest.$ac_objext \
+    conftest$ac_exeext conftest.$ac_ext
+LIBS=$ac_check_lib_save_LIBS
+fi
+{ $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_cv_lib_u8ident_u8ident_check" >&5
+$as_echo "$ac_cv_lib_u8ident_u8ident_check" >&6; }
+if test "x$ac_cv_lib_u8ident_u8ident_check" = xyes; then :
+  have_libu8ident=yes; LIBU8IDENT_LIBS=-lu8ident
+fi
+
+fi
+elif test $pkg_failed = untried; then
+        { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
+$as_echo "no" >&6; }
+	if test "$binutils_cv_u8ident_h" = yes; then :
+  { $as_echo "$as_me:${as_lineno-$LINENO}: checking for u8ident_check in -lu8ident" >&5
+$as_echo_n "checking for u8ident_check in -lu8ident... " >&6; }
+if ${ac_cv_lib_u8ident_u8ident_check+:} false; then :
+  $as_echo_n "(cached) " >&6
+else
+  ac_check_lib_save_LIBS=$LIBS
+LIBS="-lu8ident  $LIBS"
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+/* Override any GCC internal prototype to avoid an error.
+   Use char because int might match the return type of a GCC
+   builtin and then its argument prototype would still apply.  */
+#ifdef __cplusplus
+extern "C"
+#endif
+char u8ident_check ();
+int
+main ()
+{
+return u8ident_check ();
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_link "$LINENO"; then :
+  ac_cv_lib_u8ident_u8ident_check=yes
+else
+  ac_cv_lib_u8ident_u8ident_check=no
+fi
+rm -f core conftest.err conftest.$ac_objext \
+    conftest$ac_exeext conftest.$ac_ext
+LIBS=$ac_check_lib_save_LIBS
+fi
+{ $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_cv_lib_u8ident_u8ident_check" >&5
+$as_echo "$ac_cv_lib_u8ident_u8ident_check" >&6; }
+if test "x$ac_cv_lib_u8ident_u8ident_check" = xyes; then :
+  have_libu8ident=yes; LIBU8IDENT_LIBS=-lu8ident
+fi
+
+fi
+else
+	LIBU8IDENT_CFLAGS=$pkg_cv_LIBU8IDENT_CFLAGS
+	LIBU8IDENT_LIBS=$pkg_cv_LIBU8IDENT_LIBS
+        { $as_echo "$as_me:${as_lineno-$LINENO}: result: yes" >&5
+$as_echo "yes" >&6; }
+	have_libu8ident=yes
+fi
+fi
+else
+	LIBU8IDENT_CFLAGS=$pkg_cv_LIBU8IDENT_CFLAGS
+	LIBU8IDENT_LIBS=$pkg_cv_LIBU8IDENT_LIBS
+        { $as_echo "$as_me:${as_lineno-$LINENO}: result: yes" >&5
+$as_echo "yes" >&6; }
+	have_libu8ident=yes
+fi
+if test "$have_libu8ident" = yes; then :
+
+$as_echo "#define HAVE_LIBU8IDENT 1" >>confdefs.h
+
 fi
 
 # target-specific stuff:

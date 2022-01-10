@@ -111,6 +111,9 @@
 /* Define to 1 if debuginfod section downloading is supported. */
 #undef HAVE_LIBDEBUGINFOD_FIND_SECTION
 
+/* Define to 1 if libu8ident is available. */
+#undef HAVE_LIBU8IDENT
+
 /* Define if mbstate_t exists in wchar.h. */
 #undef HAVE_MBSTATE_T
 

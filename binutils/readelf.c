@@ -176,6 +176,9 @@
 #include "libiberty.h"
 #include "safe-ctype.h"
 #include "filenames.h"
+#ifdef HAVE_LIBU8IDENT
+#include "u8ident.h"
+#endif
 
 #ifndef offsetof
 #define offsetof(TYPE, MEMBER) ((size_t) &(((TYPE *) 0)->MEMBER))
@@ -639,6 +642,88 @@ print_vma (uint64_t vma, print_mode mode)
     }
 }
 
+#ifdef HAVE_LIBU8IDENT
+/* Lint SYMBOL for Unicode identifier security issues (TR39).
+   Symbol names routinely contain ASCII punctuation (".text", "foo@GLIBC",
+   "a::b", "$x"), which is not identifier syntax, so split the name into
+   runs of identifier bytes (ASCII alnum, '_', and any UTF-8 byte) and only
+   check the runs that contain non-ASCII characters.  Pure ASCII names
+   cannot have Unicode issues and are never reported.  Mangled names are
+   checked in demangled form, otherwise the mangling prefix ("_ZN2ns6")
+   becomes part of the identifier.  Each symbol gets a fresh script context,
+   since unrelated symbols of one binary may legitimately use different
+   scripts.  */
+
+static void
+u8ident_check_symbol (const char *symbol)
+{
+  static bool initialized;
+  const char *p;
+  char *demangled = NULL;
+
+  for (p = symbol; *p; p++)
+    if (*p & 0x80)
+      break;
+  if (!*p)
+    return;
+
+  /* libu8ident_c always checks the TR39_4 profile (C26: Moderately
+     Restrictive, plus Greek with Latin) with the TR31 Allowed charset.
+     Set the same for the full libu8ident, which defaults to profile 4.  */
+  if (!initialized)
+    {
+      u8ident_init (U8ID_PROFILE_TR39_4, U8ID_NFC, U8ID_TR31_ALLOWED);
+      initialized = true;
+    }
+
+  if (!do_demangle)
+    demangled = cplus_demangle (symbol, demangle_flags);
+  p = demangled ? demangled : symbol;
+  u8ident_free_ctx (0);
+
+  while (*p)
+    {
+      const char *start = p;
+      bool non_ascii = false;
+
+      while (*p && (ISALNUM (*p) || *p == '_' || (*p & 0x80)))
+	non_ascii |= (*p++ & 0x80) != 0;
+
+      if (non_ascii)
+	{
+	  static const char *const errs[] =
+	    {
+	      N_("invalid identifier character"),
+	      N_("invalid script"),
+	      N_("invalid mixed scripts"),
+	      N_("invalid UTF-8 encoding"),
+	      N_("invalid combination of codepoints"),
+	      N_("confusable")
+	    };
+	  /* Not u8ident_check_buf: the full library normalizes the buffer
+	     as a C string and would read past the run.  */
+	  char *word = xstrndup (start, p - start);
+	  int err = u8ident_check ((const uint8_t *) word, NULL);
+
+	  if (err < 0)
+	    {
+	      unsigned int i = -err - 1;
+	      const char *msg = i < ARRAY_SIZE (errs) ? _(errs[i]) : "?";
+
+	      if (strcmp (word, symbol) == 0)
+		warn (_("symbol '%s': %s\n"), symbol, msg);
+	      else
+		warn (_("symbol '%s': '%s': %s\n"), symbol, word, msg);
+	    }
+	  free (word);
+	}
+
+      if (p == start)
+	p++;
+    }
+  free (demangled);
+}
+#endif
 
 #ifndef HAVE_MBSTATE_T
 /* Return the number of bytes of the UTF-8 character at S, or 1 if S
@@ -731,6 +816,11 @@ print_symbol_name (signed int width, const char * symbol)
       if (res != NULL)
 	alloced_symbol = symbol = res;
     }
+
+#ifdef HAVE_LIBU8IDENT
+  if (do_checks)
+    u8ident_check_symbol (symbol);
+#endif
 
   while (width_remaining)
     {

@@ -307,6 +307,32 @@ AS_IF([test "$with_msgpack" != no],
      [AS_IF([test "$with_msgpack" = yes],
        [AC_MSG_ERROR([--with-msgpack was given, but msgpack is missing or unusable.])])])])
 
+# Check for experimental optional libu8ident for readelf lint.
+# Prefer the smaller libu8ident_c variant.  Require 0.5.2, older
+# versions missed mixed scripts depending on the order of the scripts.
+have_libu8ident=no
+AC_DEFUN([BINUTILS_U8IDENT_H],
+  [AC_CACHE_CHECK([for u8ident.h >= 0.5.2], [binutils_cv_u8ident_h],
+    [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <u8ident.h>
+#if !defined U8IDENT_VERSION_PATCH \
+    || U8IDENT_VERSION_MAJOR * 10000 + U8IDENT_VERSION_MINOR * 100 \
+       + U8IDENT_VERSION_PATCH < 502
+#error libu8ident is too old
+#endif]])],
+      [binutils_cv_u8ident_h=yes], [binutils_cv_u8ident_h=no])])])
+PKG_CHECK_MODULES([LIBU8IDENT], [libu8ident_c >= 0.5.2], [have_libu8ident=yes],
+  [BINUTILS_U8IDENT_H
+   AS_IF([test "$binutils_cv_u8ident_h" = yes],
+    [AC_CHECK_LIB([u8ident_c], [u8ident_check],
+      [have_libu8ident=yes; LIBU8IDENT_LIBS=-lu8ident_c])])
+   AS_IF([test "$have_libu8ident" = no],
+     [PKG_CHECK_MODULES([LIBU8IDENT], [libu8ident >= 0.5.2], [have_libu8ident=yes],
+       [AS_IF([test "$binutils_cv_u8ident_h" = yes],
+	 [AC_CHECK_LIB([u8ident], [u8ident_check],
+	   [have_libu8ident=yes; LIBU8IDENT_LIBS=-lu8ident])])])])])
+AS_IF([test "$have_libu8ident" = yes],
+  [AC_DEFINE([HAVE_LIBU8IDENT], [1], [Define to 1 if libu8ident is available.])])
+
 # target-specific stuff:
 
 # Canonicalize the secondary target names.

@@ -5454,6 +5454,13 @@ file(s) will be examined.  If used with one of the dumping options
 then the warning messages will only be produced for the things being
 displayed.
 
+If @command{readelf} was built with libu8ident, then the names of
+symbols with non-ASCII characters are also checked for Unicode
+identifier security problems (Unicode TR39), such as mixed scripts or
+confusable characters.  Each identifier within a symbol name is
+checked on its own, with the TR39 Moderately Restrictive profile, also
+allowing Greek with Latin, and the TR31 Allowed character set.
+
 @item -x <number or name>
 @itemx --hex-dump=<number or name>
 Displays the contents of the indicated section as a hexadecimal bytes.
