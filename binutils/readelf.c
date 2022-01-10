@@ -640,6 +640,32 @@ print_vma (uint64_t vma, print_mode mode)
 }
 
 
+#ifndef HAVE_MBSTATE_T
+/* Return the number of bytes of the UTF-8 character at S, or 1 if S
+   does not start a valid UTF-8 multibyte sequence.  */
+
+static size_t
+utf8_char_length (const char *s)
+{
+  unsigned char c = *s;
+  size_t len, i;
+
+  if (c >= 0xc2 && c <= 0xdf)
+    len = 2;
+  else if (c >= 0xe0 && c <= 0xef)
+    len = 3;
+  else if (c >= 0xf0 && c <= 0xf4)
+    len = 4;
+  else
+    return 1;
+
+  for (i = 1; i < len; i++)
+    if ((s[i] & 0xc0) != 0x80)
+      return 1;
+  return len;
+}
+#endif
+
 /* Display a symbol on stdout.  Handles the display of control characters and
    multibye characters (assuming the host environment supports them).
 
@@ -867,24 +893,26 @@ print_symbol_name (signed int width, const char * symbol)
 	}
       else
 	{
+	  const char *start = symbol - 1;
 #ifdef HAVE_MBSTATE_T
 	  wchar_t w;
+
+	  /* Find out how many bytes make up this character.  */
+	  n = mbrtowc (& w, start, MB_CUR_MAX, & state);
+	  if (n == (size_t) -1 || n == (size_t) -2)
+	    memset (& state, 0, sizeof (state));
+#else
+	  n = utf8_char_length (start);
 #endif
-	  /* Let printf do the hard work of displaying multibyte characters.  */
-	  printf ("%.1s", symbol - 1);
+	  if (n == (size_t) -1 || n == (size_t) -2 || n == 0)
+	    n = 1;
+
+	  /* Print the whole character at once.  printf's precision
+	     counts bytes, so "%.1s" would print only its first byte.  */
+	  fwrite (start, 1, n, stdout);
+	  symbol = start + n;
 	  width_remaining --;
 	  num_printed ++;
-
-#ifdef HAVE_MBSTATE_T
-	  /* Try to find out how many bytes made up the character that was
-	     just printed.  Advance the symbol pointer past the bytes that
-	     were displayed.  */
-	  n = mbrtowc (& w, symbol - 1, MB_CUR_MAX, & state);
-#else
-	  n = 1;
-#endif
-	  if (n != (size_t) -1 && n != (size_t) -2 && n > 0)
-	    symbol += (n - 1);
 	}
     }
 

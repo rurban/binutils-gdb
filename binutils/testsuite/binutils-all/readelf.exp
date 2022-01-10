@@ -713,6 +713,65 @@ proc readelf_relr_test {} {
     pass "$testname"
 }
 
+# Test that "readelf -U locale" displays multibyte symbol names in full.
+# The names only got garbled with a UTF-8 locale, so use one if available.
+proc readelf_unicode_locale_test {} {
+    global READELF
+    global srcdir
+    global subdir
+    global env
+
+    set testname "readelf -sW -U locale utf8-sym"
+
+    if {![binutils_assemble $srcdir/$subdir/utf8-sym.s tmpdir/utf8-sym.o]} then {
+	unsupported "$testname (failed to assemble)"
+	return
+    }
+    set tempfile [remote_download host tmpdir/utf8-sym.o]
+
+    if [info exists env(LC_ALL)] then {
+	set old_lc_all $env(LC_ALL)
+    }
+    set env(LC_ALL) C.UTF-8
+    set got [remote_exec host "$READELF -sW -U locale $tempfile" "" \
+		 "/dev/null" "tmpdir/utf8-sym.out"]
+    if [info exists old_lc_all] then {
+	set env(LC_ALL) $old_lc_all
+    } else {
+	unset env(LC_ALL)
+    }
+
+    if { [lindex $got 0] != 0 || ![string match "" [lindex $got 1]] } then {
+	fail "$testname (reason: unexpected output)"
+	send_log $got
+	return
+    }
+
+    set output [remote_upload host tmpdir/utf8-sym.out]
+    set fd [open $output r]
+    # Compare raw bytes, garbled output is not valid UTF-8.
+    fconfigure $fd -translation binary
+    set contents [read $fd]
+    close $fd
+
+    # The German and Russian symbol names of utf8-sym.s, written as
+    # escapes to keep this file ASCII.
+    foreach name [list "gr\u00f6\u00dfe" \
+		      "\u043f\u0440\u0438\u0432\u0435\u0442"] {
+	if { [string first " [encoding convertto utf-8 $name]\n" \
+		  $contents] < 0 } then {
+	    send_log "$contents\n"
+	    fail "$testname: missing $name"
+	    return
+	}
+    }
+
+    file_on_host delete $tempfile
+    pass $testname
+}
+
+readelf_unicode_locale_test
+
 # The AVR, H8300, IP2K and Z80 targets' .dc.a pseudo-op creates a
 # 16-bit entry rather than a 32-bit entry.  Thus creating an
 # invalid RELR relocation.
