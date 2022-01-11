@@ -5665,7 +5665,14 @@ The supported ELF OSABIs are, @var{none}, @var{HPUX}, @var{NetBSD},
 @var{GNU}, @var{Linux} (alias for @var{GNU}),
 @var{Solaris}, @var{AIX}, @var{Irix},
 @var{FreeBSD}, @var{TRU64}, @var{Modesto}, @var{OpenBSD}, @var{OpenVMS},
-@var{NSK}, @var{AROS} and @var{FenixOS}.
+@var{NSK}, @var{AROS}, @var{FenixOS}, @var{CloudABI}, @var{OpenVOS} and
+@var{CUDA}.
+
+The processor specific OSABIs are only accepted for ELF files of their
+machine: @var{AMDGPU_HSA}, @var{AMDGPU_PAL} and @var{AMDGPU_Mesa3D} for
+AMD GPU, @var{ARM} and @var{ARM_FDPIC} for ARM, @var{C6000_ELFABI} and
+@var{C6000_Linux} for TI C6000, and @var{Standalone} for MSP430 and
+Visium.
 
 @item --output-osabi=@var{osabi}
 Change the ELF OSABI in the ELF header to @var{osabi}.  The

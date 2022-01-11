@@ -56,6 +56,9 @@ static int input_elf_type = -1;
 static int output_elf_type = -1;
 static int input_elf_osabi = -1;
 static int output_elf_osabi = -1;
+static const char *input_elf_osabi_name;
+static const char *output_elf_osabi_name;
+static bool osabi_valid_for_machine (const char *, int);
 static int input_elf_abiversion = -1;
 static int output_elf_abiversion = -1;
 enum elfclass
@@ -403,11 +406,26 @@ update_elf_header (const char *file_name, FILE *file)
   osabi = elf_header.e_ident[EI_OSABI];
 
   /* Skip if OSABI doesn't match. */
-  if (input_elf_osabi != -1 && osabi != input_elf_osabi)
+  if (input_elf_osabi != -1
+      && (osabi != input_elf_osabi
+	  || !osabi_valid_for_machine (input_elf_osabi_name, machine)))
     {
       error
-	(_("%s: Unmatched EI_OSABI: %d is not %d\n"),
-	 file_name, osabi, input_elf_osabi);
+	(_("%s: Unmatched EI_OSABI: %d is not %s\n"),
+	 file_name, osabi, input_elf_osabi_name);
+      return 0;
+    }
+
+  /* Skip if the new OSABI is processor specific for another machine.  */
+  if (output_elf_osabi != -1
+      && !osabi_valid_for_machine (output_elf_osabi_name,
+				   output_elf_machine != -1
+				   ? output_elf_machine : machine))
+    {
+      error
+	(_("%s: OSABI %s is not valid for e_machine %d\n"),
+	 file_name, output_elf_osabi_name,
+	 output_elf_machine != -1 ? output_elf_machine : machine);
       return 0;
     }
 
@@ -838,30 +856,63 @@ process_file (const char *file_name)
   return ret;
 }
 
+/* OSABI values 64 to 255 are processor specific, MACHINE is the e_machine
+   they are valid for, or EM_NONE for the generic values.  Entries with
+   the same name must be adjacent.  */
+
 static const struct
 {
   int osabi;
+  int machine;
   const char *name;
 }
 osabis[] =
 {
-  { ELFOSABI_NONE, "none" },
-  { ELFOSABI_HPUX, "HPUX" },
-  { ELFOSABI_NETBSD, "NetBSD" },
-  { ELFOSABI_GNU, "GNU" },
-  { ELFOSABI_GNU, "Linux" },
-  { ELFOSABI_SOLARIS, "Solaris" },
-  { ELFOSABI_AIX, "AIX" },
-  { ELFOSABI_IRIX, "Irix" },
-  { ELFOSABI_FREEBSD, "FreeBSD" },
-  { ELFOSABI_TRU64, "TRU64" },
-  { ELFOSABI_MODESTO, "Modesto" },
-  { ELFOSABI_OPENBSD, "OpenBSD" },
-  { ELFOSABI_OPENVMS, "OpenVMS" },
-  { ELFOSABI_NSK, "NSK" },
-  { ELFOSABI_AROS, "AROS" },
-  { ELFOSABI_FENIXOS, "FenixOS" }
+  { ELFOSABI_NONE, EM_NONE, "none" },
+  { ELFOSABI_HPUX, EM_NONE, "HPUX" },
+  { ELFOSABI_NETBSD, EM_NONE, "NetBSD" },
+  { ELFOSABI_GNU, EM_NONE, "GNU" },
+  { ELFOSABI_GNU, EM_NONE, "Linux" },
+  { ELFOSABI_SOLARIS, EM_NONE, "Solaris" },
+  { ELFOSABI_AIX, EM_NONE, "AIX" },
+  { ELFOSABI_IRIX, EM_NONE, "Irix" },
+  { ELFOSABI_FREEBSD, EM_NONE, "FreeBSD" },
+  { ELFOSABI_TRU64, EM_NONE, "TRU64" },
+  { ELFOSABI_MODESTO, EM_NONE, "Modesto" },
+  { ELFOSABI_OPENBSD, EM_NONE, "OpenBSD" },
+  { ELFOSABI_OPENVMS, EM_NONE, "OpenVMS" },
+  { ELFOSABI_NSK, EM_NONE, "NSK" },
+  { ELFOSABI_AROS, EM_NONE, "AROS" },
+  { ELFOSABI_FENIXOS, EM_NONE, "FenixOS" },
+  { ELFOSABI_CLOUDABI, EM_NONE, "CloudABI" },
+  { ELFOSABI_OPENVOS, EM_NONE, "OpenVOS" },
+  { ELFOSABI_CUDA, EM_NONE, "CUDA" },
+  { ELFOSABI_AMDGPU_HSA, EM_AMDGPU, "AMDGPU_HSA" },
+  { ELFOSABI_AMDGPU_PAL, EM_AMDGPU, "AMDGPU_PAL" },
+  { ELFOSABI_AMDGPU_MESA3D, EM_AMDGPU, "AMDGPU_Mesa3D" },
+  { ELFOSABI_ARM, EM_ARM, "ARM" },
+  { ELFOSABI_ARM_FDPIC, EM_ARM, "ARM_FDPIC" },
+  { ELFOSABI_C6000_ELFABI, EM_TI_C6000, "C6000_ELFABI" },
+  { ELFOSABI_C6000_LINUX, EM_TI_C6000, "C6000_Linux" },
+  { ELFOSABI_STANDALONE, EM_MSP430, "Standalone" },
+  { ELFOSABI_STANDALONE, EM_MSP430_OLD, "Standalone" },
+  { ELFOSABI_STANDALONE, EM_VISIUM, "Standalone" }
 };
+
+/* Return TRUE if the OSABI named NAME is valid for e_machine MACHINE.  */
+
+static bool
+osabi_valid_for_machine (const char *name, int machine)
+{
+  unsigned int i;
+
+  for (i = 0; i < ARRAY_SIZE (osabis); i++)
+    if (strcasecmp (name, osabis[i].name) == 0
+	&& (osabis[i].machine == EM_NONE || osabis[i].machine == machine))
+      return true;
+
+  return false;
+}
 
 /* Return ELFOSABI_XXX for an OSABI string, OSABI.  */
 
@@ -967,7 +1018,8 @@ usage (FILE *stream, int exit_status)
   char *osabi = concat (osabis[0].name, NULL);
 
   for (i = 1; i < ARRAY_SIZE (osabis); i++)
-    osabi = reconcat (osabi, osabi, "|", osabis[i].name, NULL);
+    if (strcmp (osabis[i].name, osabis[i - 1].name) != 0)
+      osabi = reconcat (osabi, osabi, "|", osabis[i].name, NULL);
 
   fprintf (stream, _("Usage: %s <option(s)> elffile(s)\n"),
 	   program_name);
@@ -1061,12 +1113,14 @@ main (int argc, char ** argv)
 	  input_elf_osabi = elf_osabi (optarg);
 	  if (input_elf_osabi < 0)
 	    return 1;
+	  input_elf_osabi_name = optarg;
 	  break;
 
 	case OPTION_OUTPUT_OSABI:
 	  output_elf_osabi = elf_osabi (optarg);
 	  if (output_elf_osabi < 0)
 	    return 1;
+	  output_elf_osabi_name = optarg;
 	  break;
 
 	case OPTION_INPUT_ABIVERSION:

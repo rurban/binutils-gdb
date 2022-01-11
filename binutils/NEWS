@@ -4,6 +4,11 @@
   to disassemble for in place of the one the object records.  It is useful for
   an object that records none, such as a core file or a raw binary.
 
+* elfedit's --input-osabi and --output-osabi now accept the CloudABI, OpenVOS
+  and CUDA OSABIs, and the processor specific AMDGPU_HSA, AMDGPU_PAL,
+  AMDGPU_Mesa3D, ARM, ARM_FDPIC, C6000_ELFABI, C6000_Linux and Standalone
+  OSABIs for ELF files of their machine.
+
 * The RISC-V disassembler option -M priv-spec is deprecated and has no
   effect, and the privileged elf attributes are ignored.  Use binutils 2.47
   or earlier to select another privileged spec version.
