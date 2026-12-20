@@ -658,6 +658,7 @@ valpy_format_string (PyObject *self, PyObject *args, PyObject *kw)
       "styling",		/* Should we apply styling.  */
       "nibbles",		/* See set print nibbles on|off.  */
       "summary",		/* Summary mode for non-scalars.  */
+      "optimized_out_bits",	/* See set print optimized-out-bits.  */
       /* C++ options.  */
       "deref_refs",		/* No corresponding setting.  */
       "actual_objects",		/* See set print object on|off.  */
@@ -708,10 +709,11 @@ valpy_format_string (PyObject *self, PyObject *args, PyObject *kw)
   PyObject *actual_objects_obj = NULL;
   PyObject *static_members_obj = NULL;
   PyObject *summary_obj = NULL;
+  PyObject *optimized_out_bits_obj = NULL;
   char *format = NULL;
   if (!gdb_PyArg_ParseTupleAndKeywords (args,
 					kw,
-					"|O!O!O!O!O!O!O!O!O!O!O!O!O!IIIIs",
+					"|O!O!O!O!O!O!O!O!O!O!O!O!O!O!IIIIs",
 					keywords,
 					&PyBool_Type, &raw_obj,
 					&PyBool_Type, &pretty_arrays_obj,
@@ -723,6 +725,7 @@ valpy_format_string (PyObject *self, PyObject *args, PyObject *kw)
 					&PyBool_Type, &styling_obj,
 					&PyBool_Type, &nibbles_obj,
 					&PyBool_Type, &summary_obj,
+					&PyBool_Type, &optimized_out_bits_obj,
 					&PyBool_Type, &deref_refs_obj,
 					&PyBool_Type, &actual_objects_obj,
 					&PyBool_Type, &static_members_obj,
@@ -757,6 +760,8 @@ valpy_format_string (PyObject *self, PyObject *args, PyObject *kw)
   if (!copy_py_bool_obj (&opts.static_field_print, static_members_obj))
     return NULL;
   if (!copy_py_bool_obj (&opts.summary, summary_obj))
+    return nullptr;
+  if (!copy_py_bool_obj (&opts.optimized_out_bits, optimized_out_bits_obj))
     return nullptr;
 
   /* Numeric arguments for which 0 means unlimited (which we represent as

@@ -2301,10 +2301,11 @@ on @code{-} after the command name.  For example:
 
 @smallexample
 (@value{GDBP}) print -@key{TAB}@key{TAB}
--address         -max-depth               -object          -static-members
--array           -memory-tag-violations   -pretty          -symbol
--array-indexes   -nibbles                 -raw-values      -union
--elements        -null-stop               -repeats         -vtbl
+-address         -max-depth               -optimized-out-bits   -symbol
+-array           -memory-tag-violations   -pretty               -union
+-array-indexes   -nibbles                 -raw-values           -vtbl
+-characters      -null-stop               -repeats
+-elements        -object                  -static-members
 @end smallexample
 
 Completion will in some cases guide you with a suggestion of what kind
@@ -10900,6 +10901,10 @@ setting: @ref{set print null-stop}.
 Set printing C@t{++} virtual function tables.  Related setting:
 @ref{set print object}.
 
+@item -optimized-out-bits @r{[}on@r{|}off@r{]}
+Set printing of the available bits of partially optimized-out values.
+Related setting: @ref{set print optimized-out-bits}.
+
 @item -pretty @r{[}on@r{|}off@r{]}
 Set pretty formatting of structures.  Related setting: @ref{set print
 pretty}.
@@ -12647,6 +12652,24 @@ Stop printing memory tag violation information.
 @item show print memory-tag-violations
 Show whether memory tag violation information is displayed when printing
 pointers and addresses.
+
+@anchor{set print optimized-out-bits}
+@cindex printing partially optimized-out values
+@item set print optimized-out-bits
+@itemx set print optimized-out-bits on
+When only some bits of a scalar value are optimized out, for example
+when one piece of a variable split across registers is not available,
+print the value anyway, prefixed with @samp{?} to mark it as
+unreliable.  The optimized-out bits are shown as zero.  A value that
+is entirely optimized out is still printed as @samp{<optimized out>}.
+
+@item set print optimized-out-bits off
+Print a partially optimized-out scalar value as @samp{<optimized out>}.
+This is the default.
+
+@item show print optimized-out-bits
+Show whether the available bits of partially optimized-out values are
+printed.
 
 @anchor{set print null-stop}
 @item set print null-stop

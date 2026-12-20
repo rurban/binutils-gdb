@@ -85,6 +85,10 @@ struct value_print_options
   /* Print memory tag violations for pointers.  */
   bool memory_tag_violations;
 
+  /* Print the available bits of partially optimized-out scalars,
+     prefixed with "?", instead of "<optimized out>".  */
+  bool optimized_out_bits;
+
   /* Stop printing at null character?  */
   bool stop_print_at_null;
 
@@ -208,11 +212,16 @@ extern void print_function_pointer_address (const value_print_options &options,
 
    Otherwise, if any of the bytes starting at FIELD_BYTE_OFFSET and
    extending for TYPE->length () bytes are invalid, print a message to
-   STREAM and return false.  Otherwise, return true.  */
+   STREAM and return false.  Otherwise, return true.
+
+   If OPTIONS.optimized_out_bits is set and only some of the bits are
+   optimized out, print a "?" prefix to STREAM instead and go on checking
+   the bits.  */
 
 extern bool valprint_check_validity (struct ui_file *stream, struct type *type,
 				     LONGEST field_byte_offset,
-				     const struct value *val);
+				     const struct value *val,
+				     const value_print_options &options);
 
 extern void val_print_optimized_out (const struct value *val,
 				     struct ui_file *stream);

@@ -743,6 +743,8 @@ gdbpy_print_options (PyObject *unused1, PyObject *unused2)
 		      opts.nibblesprint) < 0
       || set_boolean (result.get (), "summary",
 		      opts.summary) < 0
+      || set_boolean (result.get (), "optimized_out_bits",
+		      opts.optimized_out_bits) < 0
       || set_unsigned (result.get (), "max_elements",
 		       opts.print_max) < 0
       || set_unsigned (result.get (), "max_depth",

@@ -58,6 +58,14 @@ AArch64 Windows/MSVC            aarch64-*-windows-msvc
 
 * New commands
 
+set print optimized-out-bits on|off
+show print optimized-out-bits
+  When on, a scalar value of which only some bits are optimized out is
+  printed with its available bits, prefixed with "?" to mark it as
+  unreliable, and the optimized-out bits shown as zero.  The default is
+  off, which prints such a value as "<optimized out>".  The "print"
+  command accepts the corresponding "-optimized-out-bits" option.
+
 set print shadowed on|off
 show print shadowed
   This controls the output of the "info locals" command.  If the option is
@@ -92,6 +100,10 @@ info locals
   ** The gdb.Breakpoint constructor now takes an optional
      'allow_pending' argument.  Setting it to False causes GDB to raise
      an error instead of creating a pending breakpoint.
+
+  ** gdb.Value.format_string now accepts the 'optimized_out_bits'
+     keyword argument, and gdb.print_options includes it.  See
+     "set print optimized-out-bits".
 
 * New remote packets
 

@@ -1,0 +1,157 @@
+# Copyright 2026 Free Software Foundation, Inc.
+
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+# Test "set print optimized-out-bits" with partially and entirely
+# optimized-out values.
+
+load_lib dwarf.exp
+
+# This test can only be run on targets which support DWARF-2 and use gas.
+require dwarf2_support
+
+standard_testfile main.c -dw.S
+
+# Make some DWARF for the test.
+set asm_file [standard_output_file $srcfile2]
+Dwarf::assemble $asm_file {
+    cu { addr_size 4 } {
+	compile_unit {} {
+	    declare_labels int_label struct_label
+
+	    int_label: DW_TAG_base_type {
+		DW_AT_byte_size 4 DW_FORM_udata
+		DW_AT_encoding @DW_ATE_unsigned
+		DW_AT_name "myint"
+	    }
+
+	    struct_label: DW_TAG_structure_type {
+		DW_AT_name "S"
+		DW_AT_byte_size 8 DW_FORM_udata
+	    } {
+		DW_TAG_member {
+		    DW_AT_name "a"
+		    DW_AT_type :${int_label}
+		    DW_AT_data_member_location 0 DW_FORM_udata
+		}
+
+		DW_TAG_member {
+		    DW_AT_name "b"
+		    DW_AT_type :${int_label}
+		    DW_AT_data_member_location 4 DW_FORM_udata
+		}
+	    }
+
+	    # The first 2 bytes are known, the last 2 are optimized out.
+	    DW_TAG_variable {
+		DW_AT_name "partial"
+		DW_AT_type :${int_label}
+		DW_AT_external 1 DW_FORM_flag
+		DW_AT_location {
+		    DW_OP_lit18
+		    DW_OP_stack_value
+		    DW_OP_piece 2
+		    DW_OP_piece 2
+		} SPECIAL_expr
+	    }
+
+	    # Entirely optimized out.
+	    DW_TAG_variable {
+		DW_AT_name "gone"
+		DW_AT_type :${int_label}
+		DW_AT_external 1 DW_FORM_flag
+		DW_AT_location {
+		    DW_OP_piece 4
+		} SPECIAL_expr
+	    }
+
+	    # Field "a" is partially optimized out, "b" is known.
+	    DW_TAG_variable {
+		DW_AT_name "s"
+		DW_AT_type :${struct_label}
+		DW_AT_external 1 DW_FORM_flag
+		DW_AT_location {
+		    DW_OP_lit18
+		    DW_OP_stack_value
+		    DW_OP_piece 2
+		    DW_OP_piece 2
+		    DW_OP_lit7
+		    DW_OP_stack_value
+		    DW_OP_piece 4
+		} SPECIAL_expr
+	    }
+	}
+    }
+}
+
+if { [prepare_for_testing "failed to prepare" ${testfile} \
+			  [list $srcfile $asm_file] {nodebug}] } {
+    return
+}
+
+# The known 2 bytes hold 18, which lands in the low or high half of the
+# 4-byte value depending on the byte order.
+set dec_re "(18|1179648)"
+set hex_re "(0x12|0x120000)"
+
+gdb_test "show print optimized-out-bits" \
+    "Printing of partially optimized-out values is off\\."
+
+with_test_prefix "off" {
+    gdb_test "print partial" " = <optimized out>"
+    gdb_test "print/x partial" " = <optimized out>"
+    gdb_test "print gone" " = <optimized out>"
+    gdb_test "print s" " = {a = <optimized out>, b = 7}"
+}
+
+gdb_test_no_output "set print optimized-out-bits on"
+gdb_test "show print optimized-out-bits" \
+    "Printing of partially optimized-out values is on\\."
+
+with_test_prefix "on" {
+    gdb_test "print partial" " = \\?$dec_re"
+    gdb_test "print/x partial" " = \\?$hex_re"
+    gdb_test "print gone" " = <optimized out>"
+    gdb_test "print/x gone" " = <optimized out>"
+    gdb_test "print s" " = {a = \\?$dec_re, b = 7}"
+    gdb_test "print/x s" " = {a = \\?$hex_re, b = 0x7}"
+    gdb_test "print s.b" " = 7"
+}
+
+gdb_test_no_output "set print optimized-out-bits off"
+
+with_test_prefix "print option" {
+    gdb_test "print -optimized-out-bits -- partial" " = \\?$dec_re"
+    gdb_test "print -optimized-out-bits on -- s" " = {a = \\?$dec_re, b = 7}"
+    gdb_test "print partial" " = <optimized out>"
+}
+
+if { [allow_python_tests] } {
+    with_test_prefix "python" {
+	gdb_test "python print(gdb.parse_and_eval('partial').format_string())" \
+	    "<optimized out>"
+	gdb_test "python print(gdb.parse_and_eval('partial').format_string(optimized_out_bits=True))" \
+	    "\\?$dec_re"
+	gdb_test "python print(gdb.parse_and_eval('s').format_string(optimized_out_bits=True, format='x'))" \
+	    "{a = \\?$hex_re, b = 0x7}"
+	gdb_test "python print(gdb.parse_and_eval('gone').format_string(optimized_out_bits=True))" \
+	    "<optimized out>"
+	gdb_test "python print(gdb.print_options()\['optimized_out_bits'\])" \
+	    "False"
+	gdb_test_no_output "set print optimized-out-bits on"
+	gdb_test "python print(gdb.print_options()\['optimized_out_bits'\])" \
+	    "True"
+	gdb_test_no_output "set print optimized-out-bits off"
+    }
+}

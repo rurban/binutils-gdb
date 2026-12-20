@@ -320,7 +320,8 @@ cp_print_value_fields (struct value *val, struct ui_file *stream,
 		  int i_offset = type->field (i).loc_bitpos () / 8;
 		  struct type *i_type = type->field (i).type ();
 
-		  if (valprint_check_validity (stream, i_type, i_offset, val))
+		  if (valprint_check_validity (stream, i_type, i_offset, val,
+					       opts))
 		    {
 		      CORE_ADDR addr;
 

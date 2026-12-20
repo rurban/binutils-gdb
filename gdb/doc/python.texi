@@ -1283,6 +1283,12 @@ When @code{False}, which is the default, no output styling is applied.
 scalar values are printed in their entirety, but aggregates such as
 structures or unions are omitted.  This mode is used by @code{set
 print frame-arguments scalars} (@pxref{Print Settings}).
+
+@item optimized_out_bits
+@code{True} if the available bits of a partially optimized-out scalar
+value should be printed, prefixed with @samp{?}, @code{False} if such
+a value should be printed as @samp{<optimized out>} (@pxref{Print
+Settings, set print optimized-out-bits}).
 @end table
 @end defun
 

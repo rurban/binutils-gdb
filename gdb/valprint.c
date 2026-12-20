@@ -86,6 +86,7 @@ value_print_options user_print_options =
   0,				/* output_format */
   0,				/* format */
   true,				/* memory_tag_violations */
+  false,			/* optimized_out_bits */
   false,			/* stop_print_at_null */
   false,			/* print_array_indexes */
   false,			/* deref_ref */
@@ -194,6 +195,18 @@ show_memory_tag_violations (struct ui_file *file, int from_tty,
 {
   gdb_printf (file,
 	      _("Printing of memory tag violations is %s.\n"),
+	      value);
+}
+
+/* If nonzero, prints the available bits of partially optimized-out
+   scalars.  */
+
+static void
+show_optimized_out_bits (struct ui_file *file, int from_tty,
+			 struct cmd_list_element *c, const char *value)
+{
+  gdb_printf (file,
+	      _("Printing of partially optimized-out values is %s.\n"),
 	      value);
 }
 
@@ -306,13 +319,64 @@ val_print_scalar_or_string_type_p (struct type *type,
 	  || language->is_string_type_p (type));
 }
 
+/* The value of which common_val_print already printed the "?" prefix
+   for its partially optimized-out bits, so that
+   value_print_scalar_formatted does not print it a second time.  */
+
+static const struct value *optimized_out_bits_flagged;
+
+/* Return true if all of the BIT_LENGTH bits of VAL starting at
+   BIT_OFFSET are optimized out.  */
+
+static bool
+bits_all_optimized_out (const struct value *val, LONGEST bit_offset,
+			LONGEST bit_length)
+{
+  for (LONGEST i = 0; i < bit_length; i++)
+    if (!val->bits_any_optimized_out (bit_offset + i, 1))
+      return false;
+  return true;
+}
+
+/* Handle the optimized-out bits of the scalar VAL of TYPE at
+   FIELD_BYTE_OFFSET.  Return false after printing "<optimized out>" if
+   the value cannot be printed.  Print the "?" prefix if only some bits
+   are optimized out and OPTIONS.optimized_out_bits is set, unless
+   PREFIXED.  */
+
+static bool
+valprint_check_optimized_out (struct ui_file *stream, struct type *type,
+			      LONGEST field_byte_offset,
+			      const struct value *val,
+			      const value_print_options &options,
+			      bool prefixed)
+{
+  const LONGEST bit_offset = TARGET_CHAR_BIT * field_byte_offset;
+  const LONGEST bit_length = TARGET_CHAR_BIT * type->length ();
+
+  if (!val->bits_any_optimized_out (bit_offset, bit_length))
+    return true;
+
+  if (!options.optimized_out_bits
+      || bits_all_optimized_out (val, bit_offset, bit_length))
+    {
+      val_print_optimized_out (val, stream);
+      return false;
+    }
+
+  if (!prefixed)
+    fputs_styled ("?", metadata_style.style (), stream);
+  return true;
+}
+
 /* See valprint.h.  */
 
 bool
 valprint_check_validity (struct ui_file *stream,
 			 struct type *type,
 			 LONGEST field_byte_offset,
-			 const struct value *val)
+			 const struct value *val,
+			 const value_print_options &options)
 {
   type = check_typedef (type);
 
@@ -333,12 +397,9 @@ valprint_check_validity (struct ui_file *stream,
       && type->code () != TYPE_CODE_ARRAY
       && type->code () != TYPE_CODE_COMPLEX)
     {
-      if (val->bits_any_optimized_out (TARGET_CHAR_BIT * field_byte_offset,
-				       TARGET_CHAR_BIT * type->length ()))
-	{
-	  val_print_optimized_out (val, stream);
-	  return false;
-	}
+      if (!valprint_check_optimized_out (stream, type, field_byte_offset,
+					 val, options, false))
+	return false;
 
       if (val->bits_synthetic_pointer (TARGET_CHAR_BIT * field_byte_offset,
 				       TARGET_CHAR_BIT * type->length ()))
@@ -1076,8 +1137,12 @@ common_val_print (struct value *value, struct ui_file *stream, int recurse,
 
   QUIT;
 
-  if (!valprint_check_validity (stream, real_type, 0, value))
+  if (!valprint_check_validity (stream, real_type, 0, value, local_opts))
     return;
+
+  /* Remember that the "?" prefix of VALUE is printed.  */
+  scoped_restore restore_flagged
+    = make_scoped_restore (&optimized_out_bits_flagged, value);
 
   if (!options.raw)
     {
@@ -1326,11 +1391,14 @@ value_print_scalar_formatted (struct value *val,
   const gdb_byte *valaddr = val->contents_for_printing ().data ();
 
   /* A scalar object that does not have all bits available can't be
-     printed, because all bits contribute to its representation.  */
-  if (val->bits_any_optimized_out (0,
-				   TARGET_CHAR_BIT * type->length ()))
-    val_print_optimized_out (val, stream);
-  else if (!val->bytes_available (0, type->length ()))
+     printed, because all bits contribute to its representation, unless
+     the user asked for the available bits of a partially optimized-out
+     value.  */
+  if (!valprint_check_optimized_out (stream, type, 0, val, options,
+				     val == optimized_out_bits_flagged))
+    return;
+
+  if (!val->bytes_available (0, type->length ()))
     val_print_unavailable (stream);
   else
     print_scalar_formatted (valaddr, type, options, size, stream);
@@ -2527,6 +2595,18 @@ location it points to."),
     _("Set printing of C++ virtual function tables."),
     _("Show printing of C++ virtual function tables."),
     NULL, /* help_doc */
+  },
+
+  boolean_option_def {
+    "optimized-out-bits",
+    [] (value_print_options *opt) { return &opt->optimized_out_bits; },
+    show_optimized_out_bits, /* show_cmd_cb */
+    N_("Set printing of partially optimized-out values."),
+    N_("Show printing of partially optimized-out values."),
+    N_("When on, a scalar value of which only some bits are optimized out\n\
+is printed with its available bits, prefixed with \"?\", and the\n\
+optimized-out bits shown as zero.  When off, it is printed as\n\
+\"<optimized out>\"."),
   },
 
   boolean_option_def {

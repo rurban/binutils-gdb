@@ -196,6 +196,7 @@ proc_with_prefix test-print {{prefix ""}} {
 	"-nibbles"
 	"-null-stop"
 	"-object"
+	"-optimized-out-bits"
 	"-pretty"
 	"-raw-values"
 	"-repeats"
